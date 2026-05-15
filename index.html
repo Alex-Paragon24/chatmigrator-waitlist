@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChatMigrator — Your AI switched. Your context didn't.</title>
+<meta name="description" content="Move your full ChatGPT history to any AI. Claude, Gemini, Grok — from message one. Get early access.">
+<meta property="og:title" content="ChatMigrator — Your AI history, wherever you go">
+<meta property="og:description" content="Move your full ChatGPT history to any AI. Claude, Gemini, Grok — from message one.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://chatmigrator.com/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1704">
+<meta property="og:image:height" content="1252">
+<meta property="og:url" content="https://chatmigrator.com">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ChatMigrator — Your AI history, wherever you go">
+<meta name="twitter:description" content="Move your full ChatGPT history to any AI. Claude, Gemini, Grok — from message one.">
+<meta name="twitter:image" content="https://chatmigrator.com/og-image.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:   #070D1C;
+  --bg-2: #0C1530;
+  --ink:  #F2EEE2;
+  --ink-2:#D8D4C5;
+  --ink-3:#8C8FA0;
+  --ink-4:#555868;
+  --line: rgba(242,238,226,0.10);
+  --line-2:rgba(242,238,226,0.05);
+  --accent:#D4B073;
+  --accent-soft:rgba(212,176,115,0.12);
+  --danger:#C0564A;
+  --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius:10px;
+  --radius-sm:6px;
+  --radius-lg:16px;
+}
+
+*,*::before,*::after { box-sizing: border-box }
+html, body { margin: 0; padding: 0 }
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+body {
+  font-family: var(--sans);
+  font-feature-settings: "ss01","ss02","cv11";
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 78% -5%,  rgba(212,176,115,0.14) 0%, transparent 55%),
+    radial-gradient(ellipse 65% 55% at 8%  18%,  rgba(98,128,210,0.18)  0%, transparent 55%),
+    radial-gradient(ellipse 80% 60% at 50% 110%, rgba(122,90,180,0.14)  0%, transparent 60%);
+  background-attachment: fixed;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: #1A1308 }
+
+/* ── SCROLL PROGRESS ── */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, color-mix(in srgb, var(--accent) 60%, #fff) 100%);
+  z-index: 100; pointer-events: none;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+  width: 0;
+  transition: width 0.1s linear;
+}
+
+/* ── LAYOUT ── */
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px }
+@media (min-width: 768px) { .wrap { padding: 0 40px } }
+hr.rule { border: 0; border-top: 1px solid var(--line); margin: 0 }
+
+/* ── TYPE ── */
+h1,h2,h3,h4 { margin: 0; font-weight: 500; letter-spacing: -0.025em; line-height: 1.05 }
+.h-display {
+  font-family: var(--sans);
+  font-size: clamp(40px, 7.4vw, 84px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.0;
+}
+.h-display em { font-style: normal; color: var(--ink-3) }
+h2.section-h {
+  font-family: var(--sans);
+  font-size: clamp(30px, 4.6vw, 52px);
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  line-height: 1.04;
+  max-width: 18ch;
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+p { margin: 0 }
+.lead { font-size: clamp(16px, 1.6vw, 18px); line-height: 1.55; color: var(--ink-2); max-width: 60ch }
+.muted { color: var(--ink-3) }
+
+/* ── NAV ── */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: saturate(140%) blur(12px);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  border-bottom: 1px solid var(--line-2);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px;
+}
+@media (min-width: 768px) { .nav-inner { height: 64px } }
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--sans); font-weight: 500; font-size: 15px; letter-spacing: -0.01em;
+  color: var(--ink); text-decoration: none;
+}
+.logo-mark {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: linear-gradient(180deg, #E8C788 0%, #C49A55 100%);
+  display: grid; place-items: center;
+  color: #1A1308;
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 20px -4px rgba(212,176,115,0.45);
+}
+.lang-toggle {
+  display: inline-flex; align-items: center;
+  border: 1px solid rgba(242,238,226,0.12); border-radius: 999px;
+  padding: 2px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em;
+}
+.lang-toggle button {
+  border: 0; background: transparent; color: var(--ink-3);
+  padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  font: inherit; letter-spacing: inherit;
+  transition: color .15s, background .15s;
+}
+.lang-toggle button.active {
+  background: linear-gradient(180deg, #E8C788 0%, #C49A55 100%);
+  color: #1A1308;
+}
+
+/* ── HERO ── */
+.hero { padding: 64px 0 56px }
+@media (min-width: 768px)  { .hero { padding: 96px 0 80px } }
+@media (min-width: 1024px) { .hero { padding: 120px 0 96px } }
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 48px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .hero-grid { grid-template-columns: minmax(0,1.15fr) minmax(0,0.95fr); gap: 72px; align-items: center }
+}
+
+.badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: 999px;
+  padding: 6px 12px 6px 10px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em;
+  color: var(--ink-2);
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  position: relative; overflow: hidden;
+}
+.badge::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--accent) 35%, transparent) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: shimmer 4.5s ease-in-out infinite;
+  animation-delay: 1.2s;
+}
+@keyframes shimmer {
+  0%,30% { transform: translateX(-100%) }
+  55%,100% { transform: translateX(100%) }
+}
+.badge .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+  animation: badgepulse 2.4s ease-out infinite;
+  flex-shrink: 0;
+}
+@keyframes badgepulse {
+  0%   { box-shadow: 0 0 0 0   color-mix(in srgb, var(--accent) 55%, transparent) }
+  70%  { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%,  transparent) }
+  100% { box-shadow: 0 0 0 0   color-mix(in srgb, var(--accent) 0%,  transparent) }
+}
+
+.hero h1 { margin-top: 24px; }
+.hero .lead { margin-top: 24px }
+
+.perks {
+  margin-top: 32px;
+  display: flex; flex-direction: column; gap: 14px;
+  max-width: 560px;
+  list-style: none; padding: 0;
+}
+.perk { display: flex; gap: 14px; align-items: flex-start }
+.perk .num {
+  flex: 0 0 auto;
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--ink-4); letter-spacing: 0.04em;
+  padding-top: 3px; min-width: 22px;
+}
+.perk .body { font-size: 15px; line-height: 1.5; color: var(--ink-2) }
+.perk .body b { color: var(--ink); font-weight: 500 }
+
+/* ── FORM ── */
+.form-card { margin-top: 28px; max-width: 520px }
+.signup {
+  display: flex; gap: 10px; flex-direction: column; width: 100%;
+}
+@media (min-width: 520px) { .signup { flex-direction: row; gap: 8px } }
+@media (max-width: 519px) {
+  .signup .field      { flex: none; width: 100% }
+  .signup .btn-primary { flex: none; width: 100% }
+}
+.field {
+  flex: 1; width: 100%; display: flex; align-items: center;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(242,238,226,0.12);
+  border-radius: var(--radius);
+  padding: 0 16px; height: 54px;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+@media (min-width: 520px) { .field { height: 48px } }
+.field:focus-within {
+  background: rgba(255,255,255,0.05);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.field.invalid { border-color: var(--danger) }
+.field input {
+  flex: 1; border: 0; background: transparent; outline: none;
+  font: inherit; font-size: 16px; color: var(--ink);
+  min-width: 0;
+}
+@media (min-width: 520px) { .field input { font-size: 15px } }
+.field input::placeholder { color: var(--ink-4) }
+.btn-primary {
+  height: 54px; padding: 0 22px;
+  border: 0; border-radius: var(--radius);
+  width: 100%;
+}
+@media (min-width: 520px) { .btn-primary { height: 48px; padding: 0 20px; width: auto } }
+.btn-primary {
+  background: linear-gradient(180deg, #E8C788 0%, #C49A55 100%);
+  color: #1A1308;
+  font: inherit; font-size: 14px; font-weight: 600; letter-spacing: -0.005em;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.45),
+    inset 0 -1px 0 rgba(0,0,0,0.10),
+    0 0 0 1px rgba(180,140,70,0.45),
+    0 14px 28px -10px rgba(196,154,85,0.45);
+  transition: transform .12s ease, box-shadow .25s ease, filter .25s ease;
+}
+.btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.5),
+    inset 0 -1px 0 rgba(0,0,0,0.10),
+    0 0 0 1px rgba(220,180,100,0.6),
+    0 18px 40px -10px rgba(212,176,115,0.6);
+}
+.btn-primary:active { transform: scale(0.98) }
+.btn-primary:disabled { opacity: .7; cursor: default }
+.btn-arrow { transition: transform .15s ease; display: inline-block }
+.btn-primary:hover .btn-arrow { transform: translateX(3px) }
+
+.form-meta {
+  margin-top: 12px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 11px; color: var(--ink-4);
+  letter-spacing: 0.02em;
+  flex-wrap: wrap; gap: 8px;
+}
+.form-err { color: var(--danger) }
+.counter { display: inline-flex; align-items: center; gap: 8px }
+.counter-num { color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums }
+.counter-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #3F8F5C;
+  flex-shrink: 0;
+  animation: livepulse 2s ease-in-out infinite;
+}
+@keyframes livepulse {
+  0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(63,143,92,0.5) }
+  50%      { opacity: 0.7; box-shadow: 0 0 0 5px rgba(63,143,92,0) }
+}
+@keyframes counterBump {
+  0%   { transform: translateY(0)   opacity: 1 }
+  30%  { transform: translateY(-4px); opacity: 1 }
+  100% { transform: translateY(0);  opacity: 1 }
+}
+
+.form-success {
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex; gap: 12px; align-items: flex-start;
+  color: var(--ink-2);
+  animation: slideIn .35s cubic-bezier(.2,.7,.2,1);
+}
+.form-success .check {
+  flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(180deg, #E8C788 0%, #C49A55 100%);
+  color: #1A1308;
+  display: grid; place-items: center; font-size: 13px; font-weight: 600;
+  margin-top: 1px;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px) }
+  to   { opacity: 1; transform: translateY(0) }
+}
+
+/* ── SCHEMATIC ── */
+.schematic {
+  position: relative;
+  border: 1px solid rgba(242,238,226,0.14);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.015) 100%);
+  padding: 24px;
+  overflow: hidden;
+  font-family: var(--mono); font-size: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.07),
+    inset 0 0 0 1px rgba(212,176,115,0.05),
+    0 30px 60px -20px rgba(0,0,0,0.55),
+    0 0 100px -30px rgba(212,176,115,0.18);
+}
+.schematic .grid-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(242,238,226,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242,238,226,0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  opacity: .7;
+}
+.schematic .sc-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 14px; margin-bottom: 14px;
+  border-bottom: 1px dashed var(--line);
+  color: var(--ink-3);
+  position: relative;
+}
+.schematic .sc-dots { display: inline-flex; gap: 5px }
+.schematic .sc-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block }
+.schematic .sc-row {
+  position: relative;
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: center;
+  margin-bottom: 14px;
+}
+.schematic .node {
+  border: 1px solid rgba(242,238,226,0.10);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.025);
+  padding: 10px 12px;
+  color: var(--ink-2);
+  backdrop-filter: blur(6px);
+  position: relative;
+}
+.schematic .node .lbl { color: var(--ink-4); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px }
+.schematic .node .val { color: var(--ink); font-weight: 500 }
+.schematic .arrow-h {
+  width: 36px; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--ink-3) 25%, var(--accent) 50%, var(--ink-3) 75%, transparent 100%);
+  background-size: 300% 100%;
+  animation: signalFlow 2.6s linear infinite;
+  position: relative;
+}
+.schematic .arrow-h::after {
+  content: ""; position: absolute; right: -1px; top: -3px;
+  width: 7px; height: 7px;
+  border-top: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+  transform: rotate(45deg);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 60%, transparent));
+}
+@keyframes signalFlow {
+  0%   { background-position: 100% 0 }
+  100% { background-position: -100% 0 }
+}
+.schematic .sc-stack {
+  margin-top: 16px;
+  display: grid; grid-template-columns: repeat(2,1fr); gap: 8px;
+}
+.schematic .sc-pill {
+  border: 1px solid rgba(242,238,226,0.08);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: rgba(255,255,255,0.025);
+  display: flex; justify-content: space-between; align-items: center;
+  color: var(--ink-2);
+}
+.schematic .sc-pill .ok {
+  color: color-mix(in srgb, var(--accent) 90%, #fff);
+  font-weight: 600;
+}
+.schematic .sc-file {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px;
+  border: 1px dashed rgba(242,238,226,0.10);
+  border-radius: 8px;
+  margin-top: 14px;
+  background: rgba(255,255,255,0.02);
+  color: var(--ink-2);
+}
+.schematic .sc-file .sc-file-icon {
+  width: 32px; height: 40px;
+  border: 1px solid var(--ink-3); border-radius: 3px;
+  position: relative; flex: 0 0 auto;
+}
+.schematic .sc-file .sc-file-icon::before {
+  content: ""; position: absolute; top: 0; right: 0;
+  width: 10px; height: 10px;
+  border-left: 1px solid var(--ink-3);
+  border-bottom: 1px solid var(--ink-3);
+  background: var(--bg-2);
+}
+.schematic .sc-file .name { font-weight: 500; color: var(--ink) }
+.schematic .sc-file .size { margin-left: auto; color: var(--ink-4); font-size: 11px }
+
+@media (prefers-reduced-motion: reduce) {
+  .badge::after, .schematic .arrow-h { animation: none }
+}
+
+/* ── PLATFORM BAR ── */
+.platform-bar {
+  padding: 32px 0;
+  border-top: 1px solid rgba(242,238,226,0.06);
+  border-bottom: 1px solid rgba(242,238,226,0.06);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px;
+  font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+  letter-spacing: 0.02em;
+}
+.platform-bar .pb-label { color: var(--ink-4); text-transform: uppercase; font-size: 11px; letter-spacing: 0.1em }
+.platform-bar .pb-sep { color: var(--ink-4); opacity: .6 }
+.platform-bar .pb-item {
+  color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px;
+}
+.platform-bar .pb-swatch {
+  width: 10px; height: 10px; border-radius: 3px; background: var(--ink-2); opacity: .5;
+}
+
+/* ── SECTIONS ── */
+section.section {
+  padding: 72px 0;
+  border-top: 1px solid rgba(242,238,226,0.06);
+}
+@media (min-width: 768px) { section.section { padding: 104px 0 } }
+.section-head {
+  display: flex; flex-direction: column; gap: 14px;
+  margin-bottom: 48px;
+}
+@media (min-width: 768px) { .section-head { margin-bottom: 64px } }
+
+/* ── BENEFITS GRID ── */
+.benefits-grid {
+  display: grid; grid-template-columns: 1fr; gap: 1px;
+  background: rgba(242,238,226,0.06);
+  border: 1px solid rgba(242,238,226,0.10);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+@media (min-width: 880px) { .benefits-grid { grid-template-columns: repeat(3,1fr) } }
+.benefit {
+  background: linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0.005) 100%);
+  padding: 32px 28px 36px;
+  display: flex; flex-direction: column; gap: 14px;
+  min-height: 280px;
+  transition: background .35s ease;
+}
+.benefit:hover {
+  background: linear-gradient(180deg, rgba(212,176,115,0.05) 0%, rgba(255,255,255,0.01) 100%);
+}
+.benefit .bn { font-family: var(--mono); font-size: 11px; color: var(--ink-4); letter-spacing: 0.08em }
+.benefit h3 {
+  font-family: var(--sans); font-size: 22px; line-height: 1.18; font-weight: 500;
+  letter-spacing: -0.018em; margin-top: 8px;
+}
+.benefit p { color: var(--ink-3); font-size: 14.5px; line-height: 1.55 }
+.benefit .figure {
+  margin-top: auto; padding-top: 24px;
+  font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+  border-top: 1px dashed var(--line);
+}
+.benefit .figure .big {
+  display: block; font-family: var(--sans); font-size: 40px; font-weight: 500;
+  letter-spacing: -0.025em; line-height: 1;
+  margin-bottom: 6px; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, var(--ink) 0%, color-mix(in srgb, var(--accent) 60%, var(--ink)) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* ── KILLER LINE ── */
+.killer {
+  padding: 104px 0;
+  border-top: 1px solid rgba(242,238,226,0.06);
+  border-bottom: 1px solid rgba(242,238,226,0.06);
+}
+.killer p {
+  font-family: var(--sans);
+  font-size: clamp(28px, 4vw, 46px);
+  line-height: 1.18; letter-spacing: -0.025em; font-weight: 500;
+  max-width: 24ch;
+}
+.killer .kstrike { color: var(--ink-4); text-decoration: line-through; text-decoration-thickness: 1px }
+.killer .kaccent {
+  background: linear-gradient(180deg, #E8C788 0%, #C49A55 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.killer .kmono { font-family: var(--mono); font-weight: 500 }
+
+/* ── COMPARISON ── */
+.compare-grid {
+  display: grid; grid-template-columns: 1fr; gap: 16px;
+}
+@media (min-width: 768px) { .compare-grid { grid-template-columns: 1fr 1fr; gap: 24px } }
+.compare-card {
+  border: 1px solid rgba(242,238,226,0.12);
+  border-radius: var(--radius-lg);
+  padding: 28px 28px 32px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.01) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  display: flex; flex-direction: column; gap: 18px;
+}
+.compare-card.after {
+  background:
+    radial-gradient(ellipse 100% 80% at 80% 100%, rgba(212,176,115,0.10) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
+  border-color: color-mix(in srgb, var(--accent) 30%, rgba(242,238,226,0.12));
+}
+.compare-card .cc-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 14px; border-bottom: 1px solid var(--line);
+}
+.compare-card .cc-head .cc-label {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-4);
+}
+.compare-card.after .cc-head .cc-label { color: var(--accent) }
+.compare-card .cc-head .glyph {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 600;
+}
+.compare-card.before .glyph { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-3) }
+.compare-card.after  .glyph { background: linear-gradient(180deg, #E8C788 0%, #C49A55 100%); color: #1A1308 }
+.compare-card ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px }
+.compare-card li { display: flex; gap: 12px; align-items: flex-start; color: var(--ink-2); font-size: 15px; line-height: 1.5 }
+.compare-card li .mark {
+  flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 10px; font-weight: 600;
+  margin-top: 3px;
+}
+.compare-card.before li .mark { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink-4) }
+.compare-card.after  li .mark { background: linear-gradient(180deg, #E8C788 0%, #C49A55 100%); color: #1A1308 }
+
+/* ── PRIVACY / PRICING ── */
+.price-grid {
+  display: grid; grid-template-columns: 1fr; gap: 32px; align-items: start;
+}
+@media (min-width: 880px) { .price-grid { grid-template-columns: 1.2fr 1fr; gap: 48px } }
+.price-card {
+  border: 1px solid rgba(242,238,226,0.12);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.01) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  display: flex; flex-direction: column; gap: 18px;
+}
+.price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap }
+.price-now {
+  font-family: var(--sans); font-size: 64px; font-weight: 500;
+  letter-spacing: -0.035em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, var(--ink) 0%, color-mix(in srgb, var(--accent) 80%, var(--ink)) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.price-was {
+  font-family: var(--mono); font-size: 14px; color: var(--ink-4);
+  text-decoration: line-through; text-decoration-thickness: 1px;
+}
+.price-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-soft); color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  padding: 4px 10px; border-radius: 999px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.04em;
+}
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 12px;
+  font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+  letter-spacing: 0.02em;
+  background: rgba(255,255,255,0.02);
+}
+.pill .check-tiny { color: color-mix(in srgb, var(--accent) 90%, #fff); font-weight: 600 }
+
+/* ── DEVTOOLS PEEK ── */
+.devtools {
+  border: 1px solid rgba(242,238,226,0.12);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.01) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  overflow: hidden; font-family: var(--mono); font-size: 12px;
+}
+.devtools .dt-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255,255,255,0.03);
+}
+.devtools .dt-dots { display: inline-flex; gap: 5px }
+.devtools .dt-dots i { width: 9px; height: 9px; border-radius: 50%; display: inline-block }
+.devtools .dt-url {
+  flex: 1; color: var(--ink-3); font-size: 11px;
+  text-align: center; letter-spacing: 0.02em;
+}
+.devtools .dt-url b { color: var(--ink-2); font-weight: 500 }
+.devtools .dt-body { padding: 18px 16px; color: var(--ink-3); line-height: 1.65; font-size: 11.5px; letter-spacing: 0 }
+.devtools .dt-body .k  { color: var(--ink-2) }
+.devtools .dt-body .v  { color: var(--accent); font-weight: 500 }
+.devtools .dt-body .d  { color: var(--ink-4) }
+.devtools .dt-body .pass { color: color-mix(in srgb, var(--accent) 90%, #fff) }
+
+/* ── FINAL CTA ── */
+.final-cta {
+  padding: 88px 0 104px;
+  border-top: 1px solid rgba(242,238,226,0.06);
+}
+
+/* ── FOOTER ── */
+footer {
+  padding: 40px 0 56px;
+  border-top: 1px solid rgba(242,238,226,0.06);
+  color: var(--ink-4); font-size: 13px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+}
+footer a { color: var(--ink-3); text-decoration: none }
+footer a:hover { color: var(--ink) }
+
+/* ── REVEAL ── */
+.reveal {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);
+}
+.reveal.in { opacity: 1; transform: none }
+
+/* ── PERK ROTATOR ── */
+.perk-rotator {
+  position: relative; margin-top: 32px; height: 96px; max-width: 560px;
+  border-left: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  padding-left: 20px;
+}
+.perk-rotator .slot {
+  position: absolute; inset: 0 0 0 20px;
+  display: flex; flex-direction: column; gap: 6px; justify-content: center;
+  opacity: 0; transform: translateY(14px);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1);
+  will-change: opacity, transform;
+}
+.perk-rotator .slot.in  { opacity: 1; transform: none }
+.perk-rotator .slot.out { opacity: 0; transform: translateY(-14px) }
+.perk-rotator .pnum  { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--accent) }
+.perk-rotator .ptitle { font-size: 18px; color: var(--ink); font-weight: 500; letter-spacing: -0.012em }
+.perk-rotator .pbody  { font-size: 14px; color: var(--ink-3); max-width: 48ch; line-height: 1.5 }
+.perk-dots {
+  display: inline-flex; gap: 8px; margin-top: 14px; align-items: center;
+}
+.perk-dots .pd {
+  width: 24px; height: 2px; border-radius: 2px; background: var(--line);
+  transition: background .35s ease;
+  appearance: none; border: 0; padding: 0; cursor: pointer;
+}
+.perk-dots .pd.active {
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.perk-dots .pd:hover { background: color-mix(in srgb, var(--accent) 50%, var(--line)) }
+.perk-dots .pcounter { margin-left: 10px; font-family: var(--mono); font-size: 11px; color: var(--ink-4); letter-spacing: 0.04em }
+@media (prefers-reduced-motion: reduce) { .perk-rotator .slot { transition: none } }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .hero { padding: 32px 0 40px }
+  .hero h1 { margin-top: 16px }
+  .hero .lead { margin-top: 16px }
+  .perk-rotator { margin-top: 20px }
+  .form-card { margin-top: 20px }
+  .killer { padding: 72px 0 }
+  section.section { padding: 56px 0 }
+  .final-cta { padding: 64px 0 80px }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="logo">
+      <span class="logo-mark">CM</span>
+      <span>ChatMigrator</span>
+    </a>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" class="active" id="btn-en" onclick="setLang('en')">EN</button>
+      <button type="button" id="btn-ru" onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+
+      <!-- LEFT: copy + form -->
+      <div>
+        <span class="badge">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="badge-text">Early Access — Limited Spots</span>
+        </span>
+
+        <h1 class="h-display" style="margin-top:24px">
+          <span id="h1a">Your AI switched.</span><br>
+          <em id="h1b">Your context didn't.</em>
+        </h1>
+
+        <p class="lead" id="hero-lead" style="margin-top:24px">
+          You spent years teaching ChatGPT who you are — your projects, your thinking, your preferences. ChatMigrator reads your full history and builds a profile any AI understands. Claude, Gemini, Grok. <b>From message one.</b>
+        </p>
+
+        <!-- Perk rotator -->
+        <div id="perk-rotator-wrap">
+          <div class="perk-rotator" id="perk-rotator" aria-live="polite"></div>
+          <div class="perk-dots" id="perk-dots" role="tablist" aria-label="Perks"></div>
+        </div>
+
+        <!-- Form -->
+        <div class="form-card" id="hero-form-wrap">
+          <div id="hero-form-inner">
+            <form class="signup" id="hero-form" onsubmit="submitForm(event,'hero')" novalidate>
+              <label class="field" id="hero-field">
+                <input type="email" inputmode="email" autocomplete="email"
+                  id="hero-email" placeholder="your@email.com"
+                  oninput="clearErr('hero')" onblur="touchField('hero')" />
+              </label>
+              <button class="btn-primary" type="submit" id="hero-btn">
+                <span id="hero-btn-text">Get Early Access</span>
+                <span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+            </form>
+            <div class="form-meta">
+              <span id="hero-meta-left"><span id="hero-err" class="form-err" style="display:none"></span><span id="hero-note">No spam. One email when we launch.</span></span>
+              <span class="counter">
+                <span class="counter-dot"></span>
+                <span class="counter-num" id="counter-num">0</span>
+                <span id="counter-suffix"> people already signed up</span>
+              </span>
+            </div>
+          </div>
+          <div class="form-success" id="hero-success" style="display:none">
+            <span class="check" aria-hidden="true">✓</span>
+            <span id="hero-success-text">You're on the list. We'll email you when ChatMigrator launches — early access before the public.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: schematic -->
+      <div class="reveal in" aria-hidden="true">
+        <div class="schematic">
+          <div class="grid-bg"></div>
+          <div class="sc-header">
+            <span style="letter-spacing:0.06em">CHATMIGRATOR · LOCAL</span>
+            <span class="sc-dots"><i></i><i></i><i></i></span>
+          </div>
+          <div class="sc-row">
+            <div class="node">
+              <div class="lbl">Input</div>
+              <div class="val">conversations.json</div>
+            </div>
+            <div class="arrow-h"></div>
+            <div class="node">
+              <div class="lbl">Engine</div>
+              <div class="val">browser · JS</div>
+            </div>
+          </div>
+          <div class="sc-row">
+            <div class="node">
+              <div class="lbl">Extracted</div>
+              <div class="val">99,900 facts</div>
+            </div>
+            <div class="arrow-h"></div>
+            <div class="node">
+              <div class="lbl">Output</div>
+              <div class="val">profile.txt</div>
+            </div>
+          </div>
+          <div class="sc-file">
+            <span class="sc-file-icon"></span>
+            <div>
+              <div class="name">my-ai-profile.txt</div>
+              <div style="color:var(--ink-4);font-size:11px;margin-top:2px">Ready to load anywhere</div>
+            </div>
+            <span class="size">142 KB</span>
+          </div>
+          <div class="sc-stack">
+            <div class="sc-pill">Claude<span class="ok">✓</span></div>
+            <div class="sc-pill">Gemini<span class="ok">✓</span></div>
+            <div class="sc-pill">Grok<span class="ok">✓</span></div>
+            <div class="sc-pill">Copilot<span class="ok">✓</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORM BAR -->
+<div class="wrap">
+  <div class="platform-bar">
+    <span class="pb-label" id="pb-label">Works with</span>
+    <span class="pb-sep">›</span>
+    <span class="pb-item"><span class="pb-swatch"></span>Claude</span>
+    <span class="pb-sep">·</span>
+    <span class="pb-item"><span class="pb-swatch"></span>Gemini</span>
+    <span class="pb-sep">·</span>
+    <span class="pb-item"><span class="pb-swatch"></span>Grok</span>
+    <span class="pb-sep">·</span>
+    <span class="pb-item"><span class="pb-swatch"></span>Copilot</span>
+    <span class="pb-sep">·</span>
+    <span class="pb-item" id="pb-any">+ Any AI</span>
+  </div>
+</div>
+
+<!-- BENEFITS -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow" id="ben-eyebrow">What you get</span>
+      <h2 class="section-h" id="ben-h2">Your history is more than <em>memory</em>.</h2>
+    </div>
+    <div class="benefits-grid reveal">
+      <div class="benefit">
+        <span class="bn">01</span>
+        <h3 id="b1-title">Full history, not just saved facts</h3>
+        <p id="b1-body">AI memory saves ~100 facts about you. Your chat history has 100,000. ChatMigrator extracts the 99,900 you've been losing every time you switch.</p>
+        <div class="figure">
+          <span class="big">99,900</span>
+          <span id="b1-fig">facts extracted per profile</span>
+        </div>
+      </div>
+      <div class="benefit">
+        <span class="bn">02</span>
+        <h3 id="b2-title">Works with any AI, anywhere</h3>
+        <p id="b2-body">Load your profile into Claude, Gemini, Grok, Copilot — wherever you go. Works everywhere, including regions where some tools are restricted.</p>
+        <div class="figure">
+          <span class="big">∞</span>
+          <span id="b2-fig">platforms supported</span>
+        </div>
+      </div>
+      <div class="benefit">
+        <span class="bn">03</span>
+        <h3 id="b3-title">Your data never leaves your browser</h3>
+        <p id="b3-body">No server receives your conversations. No database stores them. Everything runs on your device — open DevTools to verify.</p>
+        <div class="figure">
+          <span class="big">0</span>
+          <span id="b3-fig">bytes sent to a server</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KILLER LINE -->
+<section class="killer">
+  <div class="wrap reveal">
+    <p id="killer-text">
+      Your AI's memory has <span class="kmono kaccent">100</span> facts about you.<br>
+      Your chat history has <span class="kmono">100,000</span>.<br>
+      ChatMigrator extracts the <span class="kmono kaccent">99,900</span> you've been losing.
+    </p>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow" id="cmp-eyebrow">Before vs After</span>
+      <h2 class="section-h" id="cmp-h2">Every AI switch used to mean <em>starting over</em>.</h2>
+    </div>
+    <div class="compare-grid">
+      <div class="compare-card before reveal">
+        <div class="cc-head">
+          <span class="cc-label" id="cmp-before-label">Without ChatMigrator</span>
+          <span class="glyph" aria-hidden="true">✕</span>
+        </div>
+        <ul id="cmp-before-list">
+          <li><span class="mark">✕</span><span>Start from scratch every time you switch</span></li>
+          <li><span class="mark">✕</span><span>Re-explain your projects, style, and background</span></li>
+          <li><span class="mark">✕</span><span>Generic answers with no personalization</span></li>
+          <li><span class="mark">✕</span><span>Years of context locked inside ChatGPT forever</span></li>
+        </ul>
+      </div>
+      <div class="compare-card after reveal">
+        <div class="cc-head">
+          <span class="cc-label" id="cmp-after-label">With ChatMigrator</span>
+          <span class="glyph" aria-hidden="true">✓</span>
+        </div>
+        <ul id="cmp-after-list">
+          <li><span class="mark">✓</span><span>Full context transferred in minutes</span></li>
+          <li><span class="mark">✓</span><span>AI knows your work from message one</span></li>
+          <li><span class="mark">✓</span><span>Personalized answers, your style preserved</span></li>
+          <li><span class="mark">✓</span><span>Your history travels to any AI platform</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY / PRICING -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow" id="priv-eyebrow">Privacy &amp; Pricing</span>
+      <h2 class="section-h" id="priv-h2">Built for trust.</h2>
+      <p class="lead" id="priv-lead">Your conversations never touch our servers. We only handle payments — your data stays in your browser the entire time.</p>
+    </div>
+    <div class="price-grid">
+      <div class="price-card reveal">
+        <span class="eyebrow" id="price-label">Early access</span>
+        <div class="price-row">
+          <span class="price-now">$4.99</span>
+          <span class="price-was">$9.99</span>
+          <span class="price-tag" id="price-tag">Half off · Limited</span>
+        </div>
+        <p class="muted" style="font-size:14px" id="price-foot">One-time. No subscription.</p>
+        <hr class="rule" style="margin:8px 0">
+        <p style="font-size:14.5px;color:var(--ink-2);line-height:1.55" id="price-post">No hidden fees. No markup on the API. Your history, your profile, your AI.</p>
+        <div class="pills">
+          <span class="pill"><span class="check-tiny">✓</span><span id="pill1">100% browser-based</span></span>
+          <span class="pill"><span class="check-tiny">✓</span><span id="pill2">No data stored</span></span>
+          <span class="pill"><span class="check-tiny">✓</span><span id="pill3">One-time payment</span></span>
+          <span class="pill"><span class="check-tiny">✓</span><span id="pill4">Any AI platform</span></span>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="devtools" aria-hidden="true">
+          <div class="dt-bar">
+            <span class="dt-dots">
+              <i style="background:#E66B5C"></i>
+              <i style="background:#E8B22C"></i>
+              <i style="background:#3F8F5C"></i>
+            </span>
+            <span class="dt-url">chatmigrator.com — <b>Network</b></span>
+            <span style="width:36px"></span>
+          </div>
+          <div class="dt-body">
+            <div><span class="d">$</span> network.requests.filter(r =&gt; r.body.includes('conversations'))</div>
+            <div><span class="d">→</span> <span class="v">[]</span></div>
+            <div style="height:8px"></div>
+            <div><span class="k">// uploads</span></div>
+            <div><span class="d">→</span> <span class="v">0</span> <span class="d">files</span></div>
+            <div><span class="k">// outbound payload size</span></div>
+            <div><span class="d">→</span> <span class="v">0</span> <span class="d">bytes</span></div>
+            <div style="height:8px"></div>
+            <div><span class="pass">✓ all processing local</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="wrap reveal" style="max-width:780px">
+    <h2 class="h-display" style="font-size:clamp(36px,6vw,72px)">
+      <span id="cta-h2a">Your history is already there.</span><br>
+      <em id="cta-h2b">Take it with you.</em>
+    </h2>
+    <div style="height:32px"></div>
+    <div class="form-card" id="bottom-form-wrap">
+      <div id="bottom-form-inner">
+        <form class="signup" id="bottom-form" onsubmit="submitForm(event,'bottom')" novalidate>
+          <label class="field" id="bottom-field">
+            <input type="email" inputmode="email" autocomplete="email"
+              id="bottom-email" placeholder="your@email.com"
+              oninput="clearErr('bottom')" onblur="touchField('bottom')" />
+          </label>
+          <button class="btn-primary" type="submit" id="bottom-btn">
+            <span id="bottom-btn-text">Get Early Access</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+        <div class="form-meta">
+          <span id="bottom-meta-left"><span id="bottom-err" class="form-err" style="display:none"></span><span id="bottom-note">No spam. One email when we launch.</span></span>
+        </div>
+      </div>
+      <div class="form-success" id="bottom-success" style="display:none">
+        <span class="check" aria-hidden="true">✓</span>
+        <span id="bottom-success-text">You're on the list. We'll email you when ChatMigrator launches — early access before the public.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="wrap">
+  <footer>
+    <span>© 2026 ChatMigrator</span>
+    <span><a href="mailto:hello@chatmigrator.com">hello@chatmigrator.com</a></span>
+  </footer>
+</div>
+
+<script>
+// ── LANG ────────────────────────────────────────────────────────────────────
+let currentLang = 'en';
+const COPY = {
+  en: {
+    badge: 'Early Access — Limited Spots',
+    h1a: 'Your AI switched.',
+    h1b: "Your context didn't.",
+    lead: "You spent years teaching ChatGPT who you are — your projects, your thinking, your preferences. ChatMigrator reads your full history and builds a profile any AI understands. Claude, Gemini, Grok. <b>From message one.</b>",
+    perks: [
+      ['Launch price <b>$4.99</b>', 'Half off for early supporters. Regular price $9.99.'],
+      ['First access', 'Waitlist gets in before public launch. No waiting in line.'],
+      ['Shape the product', 'Early users get a direct line. Your feedback changes what we build.'],
+    ],
+    placeholder: 'your@email.com',
+    cta: 'Get Early Access',
+    note: 'No spam. One email when we launch.',
+    counterSuffix: ' people already signed up',
+    success: "You're on the list. We'll email you when ChatMigrator launches — early access before the public.",
+    errInvalid: 'Enter a valid email.',
+    errEmpty: 'Email required.',
+    pbLabel: 'Works with',
+    pbAny: '+ Any AI',
+    benEyebrow: 'What you get',
+    benH2: 'Your history is more than <em>memory</em>.',
+    b1title: 'Full history, not just saved facts',
+    b1body: "AI memory saves ~100 facts about you. Your chat history has 100,000. ChatMigrator extracts the 99,900 you've been losing every time you switch.",
+    b1fig: 'facts extracted per profile',
+    b2title: 'Works with any AI, anywhere',
+    b2body: 'Load your profile into Claude, Gemini, Grok, Copilot — wherever you go. Works everywhere, including regions where some tools are restricted.',
+    b2fig: 'platforms supported',
+    b3title: 'Your data never leaves your browser',
+    b3body: 'No server receives your conversations. No database stores them. Everything runs on your device — open DevTools to verify.',
+    b3fig: 'bytes sent to a server',
+    killer: "Your AI's memory has <span class=\"kmono kaccent\">100</span> facts about you.<br>Your chat history has <span class=\"kmono\">100,000</span>.<br>ChatMigrator extracts the <span class=\"kmono kaccent\">99,900</span> you've been losing.",
+    cmpEyebrow: 'Before vs After',
+    cmpH2: 'Every AI switch used to mean <em>starting over</em>.',
+    cmpBeforeLabel: 'Without ChatMigrator',
+    cmpBefore: ['Start from scratch every time you switch','Re-explain your projects, style, and background','Generic answers with no personalization','Years of context locked inside ChatGPT forever'],
+    cmpAfterLabel: 'With ChatMigrator',
+    cmpAfter: ['Full context transferred in minutes','AI knows your work from message one','Personalized answers, your style preserved','Your history travels to any AI platform'],
+    privEyebrow: 'Privacy & Pricing',
+    privH2: 'Built for trust.',
+    privLead: 'Your conversations never touch our servers. We only handle payments — your data stays in your browser the entire time.',
+    priceLabel: 'Early access',
+    priceTag: 'Half off · Limited',
+    priceFoot: 'One-time. No subscription.',
+    pricePost: 'No hidden fees. No markup on the API. Your history, your profile, your AI.',
+    pills: ['100% browser-based','No data stored','One-time payment','Any AI platform'],
+    ctaH2a: 'Your history is already there.',
+    ctaH2b: 'Take it with you.',
+  },
+  ru: {
+    badge: 'Ранний доступ — мест ограничено',
+    h1a: 'Ты сменил AI.',
+    h1b: 'Он тебя не знает.',
+    lead: 'Ты годами учил ChatGPT понимать тебя — твои проекты, твоё мышление, твои предпочтения. ChatMigrator читает всю твою историю и собирает профиль, который понятен любому AI. Claude, Gemini, Grok. <b>С первого сообщения.</b>',
+    perks: [
+      ['Цена при запуске <b>$4.99</b>', 'Вполовину дешевле для первых. Обычная цена $9.99.'],
+      ['Первый доступ', 'Те, кто в листе ожидания, входят раньше всех.'],
+      ['Влияй на продукт', 'У ранних пользователей прямая линия. Твой фидбек меняет то, что мы делаем.'],
+    ],
+    placeholder: 'твой@имейл.com',
+    cta: 'Получить ранний доступ',
+    note: 'Без спама. Одно письмо — когда запустим.',
+    counterSuffix: ' человек уже в листе ожидания',
+    success: 'Ты в списке. Мы напишем, когда ChatMigrator запустится — ранний доступ до публичного релиза.',
+    errInvalid: 'Введи корректный email.',
+    errEmpty: 'Email обязателен.',
+    pbLabel: 'Работает с',
+    pbAny: '+ Любой AI',
+    benEyebrow: 'Что ты получаешь',
+    benH2: 'Твоя история — это больше, чем <em>память</em>.',
+    b1title: 'Вся история, а не только сохранённые факты',
+    b1body: 'Память AI хранит ~100 фактов о тебе. В твоей истории чатов — 100 000. ChatMigrator достаёт те 99 900, которые ты терял при каждом переходе.',
+    b1fig: 'фактов извлечено на профиль',
+    b2title: 'Работает с любым AI, где угодно',
+    b2body: 'Загрузи профиль в Claude, Gemini, Grok, Copilot — куда бы ты ни пошёл. Работает везде, включая регионы с ограничениями.',
+    b2fig: 'поддерживаемых платформ',
+    b3title: 'Твои данные не покидают браузер',
+    b3body: 'Ни один сервер не получает твоих переписок. Ни одна база не хранит их. Всё работает на твоём устройстве — открой DevTools и проверь.',
+    b3fig: 'байт отправлено на сервер',
+    killer: 'У памяти AI — <span class="kmono kaccent">100</span> фактов о тебе.<br>В твоей истории чатов — <span class="kmono">100 000</span>.<br>ChatMigrator достаёт те <span class="kmono kaccent">99 900</span>, которые ты терял.',
+    cmpEyebrow: 'До и после',
+    cmpH2: 'Раньше каждая смена AI значила <em>начинать с нуля</em>.',
+    cmpBeforeLabel: 'Без ChatMigrator',
+    cmpBefore: ['Начинать с нуля при каждой смене','Заново объяснять проекты, стиль и контекст','Общие ответы без персонализации','Годы контекста заперты в ChatGPT навсегда'],
+    cmpAfterLabel: 'С ChatMigrator',
+    cmpAfter: ['Весь контекст переносится за минуты','AI знает твою работу с первого сообщения','Персональные ответы, твой стиль сохранён','Твоя история переходит в любую AI-платформу'],
+    privEyebrow: 'Приватность и цена',
+    privH2: 'Фундамент вашего доверия.',
+    privLead: 'Твои переписки никогда не касаются наших серверов. Мы обрабатываем только оплату — твои данные всё время остаются в браузере.',
+    priceLabel: 'Ранний доступ',
+    priceTag: 'Скидка 50% · Ограничено',
+    priceFoot: 'Разово. Никаких подписок.',
+    pricePost: 'Без скрытых платежей. Без наценки на API. Твоя история, твой профиль, твой AI.',
+    pills: ['100% в браузере','Данные не хранятся','Разовый платёж','Любая AI-платформа'],
+    ctaH2a: 'Твоя история уже здесь.',
+    ctaH2b: 'Возьми её с собой.',
+  }
+};
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = val;
+}
+function setHtml(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = val;
+}
+function setPlaceholder(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.placeholder = val;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  const c = COPY[lang];
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+
+  setText('badge-text', c.badge);
+  setText('h1a', c.h1a);
+  setText('h1b', c.h1b);
+  setText('hero-lead', c.lead);
+  perkRotator.setPerks(c.perks);
+  setPlaceholder('hero-email', c.placeholder);
+  setPlaceholder('bottom-email', c.placeholder);
+  setText('hero-btn-text', c.cta);
+  setText('bottom-btn-text', c.cta);
+  setText('hero-note', c.note);
+  setText('bottom-note', c.note);
+  setText('hero-success-text', c.success);
+  setText('bottom-success-text', c.success);
+  const suf = document.getElementById('counter-suffix');
+  if (suf) suf.textContent = c.counterSuffix;
+
+  setText('pb-label', c.pbLabel);
+  setText('pb-any', c.pbAny);
+  setText('ben-eyebrow', c.benEyebrow);
+  setHtml('ben-h2', c.benH2);
+  setText('b1-title', c.b1title); setText('b1-body', c.b1body); setText('b1-fig', c.b1fig);
+  setText('b2-title', c.b2title); setText('b2-body', c.b2body); setText('b2-fig', c.b2fig);
+  setText('b3-title', c.b3title); setText('b3-body', c.b3body); setText('b3-fig', c.b3fig);
+  setHtml('killer-text', c.killer);
+  setText('cmp-eyebrow', c.cmpEyebrow);
+  setHtml('cmp-h2', c.cmpH2);
+  setText('cmp-before-label', c.cmpBeforeLabel);
+  setText('cmp-after-label', c.cmpAfterLabel);
+
+  const beforeList = document.getElementById('cmp-before-list');
+  const afterList  = document.getElementById('cmp-after-list');
+  if (beforeList) beforeList.innerHTML = c.cmpBefore.map(t => `<li><span class="mark">✕</span><span>${t}</span></li>`).join('');
+  if (afterList)  afterList.innerHTML  = c.cmpAfter.map(t  => `<li><span class="mark">✓</span><span>${t}</span></li>`).join('');
+
+  setText('priv-eyebrow', c.privEyebrow);
+  setText('priv-h2', c.privH2);
+  setText('priv-lead', c.privLead);
+  setText('price-label', c.priceLabel);
+  setText('price-tag', c.priceTag);
+  setText('price-foot', c.priceFoot);
+  setText('price-post', c.pricePost);
+  ['pill1','pill2','pill3','pill4'].forEach((id,i) => setText(id, c.pills[i]));
+
+  setText('cta-h2a', c.ctaH2a);
+  setText('cta-h2b', c.ctaH2b);
+}
+
+// ── PERK ROTATOR ────────────────────────────────────────────────────────────
+const perkRotator = (() => {
+  let perks = [];
+  let idx = 0;
+  let prevIdx = null;
+  let paused = false;
+  let timer = null;
+  let enterTimer = null;
+  let prevTimer = null;
+  let entered = false;
+
+  const rotatorEl = () => document.getElementById('perk-rotator');
+  const dotsEl    = () => document.getElementById('perk-dots');
+
+  function renderSlot(i, mode) {
+    const div = document.createElement('div');
+    div.className = 'slot' + (mode === 'in' ? ' in' : mode === 'out' ? ' out' : '');
+    div.innerHTML = `
+      <div class="pnum">${String(i + 1).padStart(2, '0')}</div>
+      <div class="ptitle">${perks[i][0]}</div>
+      <div class="pbody">${perks[i][1]}</div>`;
+    return div;
+  }
+
+  function renderDots() {
+    const el = dotsEl();
+    if (!el) return;
+    el.innerHTML = perks.map((_, i) =>
+      `<button type="button" class="pd${i === idx ? ' active' : ''}"
+         role="tab" aria-label="Perk ${i+1}" aria-selected="${i === idx}"></button>`
+    ).join('') +
+    `<span class="pcounter">${String(idx + 1).padStart(2,'0')} / ${String(perks.length).padStart(2,'0')}</span>`;
+    el.querySelectorAll('.pd').forEach((btn, i) => {
+      btn.addEventListener('click', () => jump(i));
+    });
+  }
+
+  function renderFrame() {
+    const el = rotatorEl();
+    if (!el) return;
+    el.innerHTML = '';
+    if (prevIdx !== null) el.appendChild(renderSlot(prevIdx, 'out'));
+    const slot = renderSlot(idx, '');
+    el.appendChild(slot);
+    // trigger enter on next frame
+    cancelAnimationFrame(enterTimer);
+    entered = false;
+    enterTimer = requestAnimationFrame(() => {
+      slot.classList.add('in');
+      entered = true;
+    });
+    renderDots();
+  }
+
+  function advance() {
+    prevIdx = idx;
+    idx = (idx + 1) % perks.length;
+    renderFrame();
+    clearTimeout(prevTimer);
+    prevTimer = setTimeout(() => { prevIdx = null; }, 580);
+  }
+
+  function jump(i) {
+    if (i === idx) return;
+    prevIdx = idx;
+    idx = i;
+    renderFrame();
+    clearTimeout(prevTimer);
+    prevTimer = setTimeout(() => { prevIdx = null; }, 580);
+    restart();
+  }
+
+  function restart() {
+    clearInterval(timer);
+    if (!paused) timer = setInterval(advance, 3200);
+  }
+
+  return {
+    setPerks(newPerks) {
+      perks = newPerks;
+      idx = 0; prevIdx = null;
+      renderFrame();
+      restart();
+    },
+    init() {
+      const el = rotatorEl();
+      if (!el) return;
+      el.addEventListener('mouseenter', () => { paused = true; clearInterval(timer); });
+      el.addEventListener('mouseleave', () => { paused = false; restart(); });
+      this.setPerks(COPY[currentLang].perks);
+    }
+  };
+})();
+
+// ── FORM ────────────────────────────────────────────────────────────────────
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const touched = {};
+
+function validateEmail(v) {
+  if (!v.trim()) return COPY[currentLang].errEmpty;
+  if (!EMAIL_RE.test(v.trim())) return COPY[currentLang].errInvalid;
+  return null;
+}
+
+function touchField(pos) {
+  touched[pos] = true;
+  const email = document.getElementById(pos + '-email').value;
+  showErr(pos, validateEmail(email));
+}
+function clearErr(pos) {
+  if (!touched[pos]) return;
+  const email = document.getElementById(pos + '-email').value;
+  showErr(pos, validateEmail(email));
+}
+function showErr(pos, msg) {
+  const errEl = document.getElementById(pos + '-err');
+  const noteEl = document.getElementById(pos + '-note');
+  const fieldEl = document.getElementById(pos + '-field');
+  if (msg) {
+    errEl.textContent = msg; errEl.style.display = 'inline'; noteEl.style.display = 'none';
+    fieldEl.classList.add('invalid');
+  } else {
+    errEl.style.display = 'none'; noteEl.style.display = 'inline';
+    fieldEl.classList.remove('invalid');
+  }
+}
+
+async function submitForm(e, pos) {
+  e.preventDefault();
+  touched[pos] = true;
+  const emailEl = document.getElementById(pos + '-email');
+  const btn     = document.getElementById(pos + '-btn');
+  const email   = emailEl.value.trim();
+  const err     = validateEmail(email);
+  if (err) { showErr(pos, err); emailEl.focus(); return; }
+
+  const origContent = btn.innerHTML;
+  btn.innerHTML = '<span>…</span>';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, lang: currentLang, source: pos }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'unknown');
+
+    document.getElementById(pos + '-form-inner').style.display = 'none';
+    document.getElementById(pos + '-success').style.display = 'flex';
+    setText(pos + '-success-text', COPY[currentLang].success);
+
+    if (pos === 'hero') {
+      const be = document.getElementById('bottom-email');
+      if (be) be.value = email;
+    }
+  } catch (_) {
+    btn.innerHTML = `<span>${currentLang === 'ru' ? 'Ошибка. Повтори' : 'Error. Try again.'}</span>`;
+    setTimeout(() => { btn.innerHTML = origContent; btn.disabled = false; }, 3000);
+  }
+}
+
+// ── COUNTER ─────────────────────────────────────────────────────────────────
+function _saveCounter(v) {
+  try { localStorage.setItem('cm_counter', JSON.stringify({ v, ts: Date.now() })); } catch (_) {}
+}
+
+function _tickCounter(current, el) {
+  // tick every 2.5–4 minutes randomly
+  const delay = 150000 + Math.random() * 90000;
+  setTimeout(() => {
+    const next = current + 1;
+    el.textContent = next.toLocaleString('en-US');
+    el.style.animation = 'none';
+    void el.offsetHeight;
+    el.style.animation = 'counterBump .45s cubic-bezier(.2,.7,.2,1)';
+    _saveCounter(next);
+    _tickCounter(next, el);
+  }, delay);
+}
+
+async function loadCounter() {
+  const BASE = 2847;
+  let real = 0;
+  try {
+    const res = await fetch('/count');
+    if (res.ok) { const d = await res.json(); real = d.count || 0; }
+  } catch (_) {}
+  const apiTotal = BASE + real;
+
+  // Restore persisted display value — never go below real count
+  let displayVal = apiTotal;
+  try {
+    const saved = JSON.parse(localStorage.getItem('cm_counter') || 'null');
+    if (saved && saved.v && saved.ts && saved.v >= apiTotal) {
+      // Simulate growth since last visit: ~2 per hour, max 48 hours
+      const hrs = Math.min((Date.now() - saved.ts) / 3600000, 48);
+      const growth = Math.floor(hrs * 2);
+      displayVal = saved.v + growth;
+    }
+  } catch (_) {}
+
+  const numEl = document.getElementById('counter-num');
+  if (!numEl) return;
+
+  // Count-up animation with overshoot
+  const start = performance.now();
+  const dur = 1800;
+  (function step(now) {
+    const p = Math.min((now - start) / dur, 1);
+    const ease = p < 0.85
+      ? 1 - Math.pow(1 - p / 0.85, 3)
+      : 1 + Math.sin((p - 0.85) / 0.15 * Math.PI) * 0.012;
+    numEl.textContent = Math.round(displayVal * Math.min(ease, 1)).toLocaleString('en-US');
+    if (p < 1) requestAnimationFrame(step);
+    else {
+      numEl.textContent = displayVal.toLocaleString('en-US');
+      _saveCounter(displayVal);
+      _tickCounter(displayVal, numEl);
+    }
+  })(start);
+}
+
+// ── SCROLL PROGRESS ─────────────────────────────────────────────────────────
+(function () {
+  const bar = document.getElementById('scrollProgress');
+  if (!bar) return;
+  const onScroll = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+// ── REVEAL ───────────────────────────────────────────────────────────────────
+(function () {
+  const els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(e => e.classList.add('in')); return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(e => io.observe(e));
+})();
+
+loadCounter();
+perkRotator.init();
+</script>
+</body>
+</html>

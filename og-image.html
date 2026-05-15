@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden;
+    background: #070D1C;
+    background-image:
+      radial-gradient(ellipse 70% 55% at 78% -5%,  rgba(212,176,115,0.22) 0%, transparent 55%),
+      radial-gradient(ellipse 65% 55% at 8%  18%,  rgba(98,128,210,0.28)  0%, transparent 55%),
+      radial-gradient(ellipse 80% 60% at 50% 110%, rgba(122,90,180,0.20)  0%, transparent 60%);
+    font-family: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; align-items: center;
+    padding: 72px 80px;
+    position: relative;
+  }
+  .mark {
+    position: absolute; top: 48px; left: 80px;
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(180deg, #E8C788 0%, #C49A55 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, monospace; font-size: 18px; font-weight: 700;
+    color: #1A1308; letter-spacing: -0.5px;
+    box-shadow: 0 0 40px -4px rgba(212,176,115,0.5);
+  }
+  .wordmark {
+    position: absolute; top: 57px; left: 138px;
+    font-size: 18px; font-weight: 500; color: #F2EEE2;
+    letter-spacing: -0.02em;
+  }
+  .content { max-width: 720px }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(212,176,115,0.3);
+    border-radius: 999px;
+    padding: 6px 14px 6px 10px;
+    font-family: ui-monospace, monospace; font-size: 13px; letter-spacing: 0.04em;
+    color: #D8D4C5; margin-bottom: 32px;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #D4B073;
+  }
+  h1 {
+    font-size: 72px; font-weight: 500;
+    letter-spacing: -0.035em; line-height: 1.0;
+    color: #F2EEE2; margin-bottom: 24px;
+  }
+  h1 em { font-style: normal; color: #8C8FA0 }
+  p {
+    font-size: 20px; line-height: 1.55; color: #8C8FA0;
+    max-width: 580px;
+  }
+  .url {
+    position: absolute; bottom: 48px; left: 80px;
+    font-family: ui-monospace, monospace; font-size: 14px;
+    color: rgba(212,176,115,0.7); letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+  <div class="mark">CM</div>
+  <div class="wordmark">ChatMigrator</div>
+  <div class="content">
+    <div class="badge">
+      <span class="dot"></span>
+      Early Access — Limited Spots
+    </div>
+    <h1>Your AI switched.<br><em>Your context didn't.</em></h1>
+    <p>Move your full ChatGPT history to any AI. Claude, Gemini, Grok — from message one.</p>
+  </div>
+  <div class="url">chatmigrator.com</div>
+</body>
+</html>
